@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LCY｜週期課表</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --surface-2: #eef0f4;
+  --border: #e2e5ec;
+  --text: #111318;
+  --muted: #687082;
+  --accent: #1f45f5;
+  --accent-bg: rgba(31, 69, 245, 0.08);
+  --accent-border: rgba(31, 69, 245, 0.35);
+  --danger: #d92d20;
+  --danger-bg: rgba(217, 45, 32, 0.08);
+  --ok: #0e9f6e;
+  --ok-bg: rgba(14, 159, 110, 0.1);
+  --shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0c0e;
+    --surface: #14161b;
+    --surface-2: #1d2028;
+    --border: #282c37;
+    --text: #f3f4f6;
+    --muted: #949ba8;
+    --accent: #7c93ff;
+    --accent-bg: rgba(124, 147, 255, 0.12);
+    --accent-border: rgba(124, 147, 255, 0.4);
+    --danger: #f97066;
+    --danger-bg: rgba(249, 112, 102, 0.12);
+    --ok: #31c48d;
+    --ok-bg: rgba(49, 196, 141, 0.14);
+    --shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0c0e;
+  --surface: #14161b;
+  --surface-2: #1d2028;
+  --border: #282c37;
+  --text: #f3f4f6;
+  --muted: #949ba8;
+  --accent: #7c93ff;
+  --accent-bg: rgba(124, 147, 255, 0.12);
+  --accent-border: rgba(124, 147, 255, 0.4);
+  --danger: #f97066;
+  --danger-bg: rgba(249, 112, 102, 0.12);
+  --ok: #31c48d;
+  --ok-bg: rgba(49, 196, 141, 0.14);
+  --shadow: 0 4px 16px rgba(0,0,0,0.35);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: 92px;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px 0;
+}
+.head-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.title-wrap h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.badge-vas {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.badge-vas.warn {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+.icon-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+nav.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin-top: 10px;
+  scrollbar-width: none;
+}
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button {
+  flex: 1;
+  min-width: max-content;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+nav.tabs button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 14px 24px;
+}
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Week Strip */
+.week-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.week-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+  flex: 1;
+}
+.week-strip::-webkit-scrollbar { display: none; }
+.wk-pill {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+}
+.wk-pill .dt {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.wk-pill.is-now {
+  border-color: var(--accent);
+}
+.wk-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.wk-pill.active .dt { color: rgba(255,255,255,0.85); }
+.now-btn {
+  flex-shrink: 0;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.phase-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+.phase-banner .q {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.phase-banner .sub {
+  font-size: 13px;
+  font-weight: 700;
+}
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.metric-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 9px;
+}
+.metric-chip .k { font-size: 10px; color: var(--muted); }
+.metric-chip .v { font-size: 12px; font-weight: 700; margin-top: 1px; }
+
+/* Day list */
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.day-row.is-today {
+  border: 2px solid var(--accent);
+  background: var(--accent-bg);
+}
+.day-row.is-match {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.day-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.day-date {
+  width: 52px;
+  flex-shrink: 0;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  padding-right: 8px;
+}
+.day-date .d-md { font-size: 12px; font-weight: 700; }
+.day-date .d-wk { font-size: 11px; color: var(--muted); }
+.day-txt {
+  font-size: 14px;
+  font-weight: 700;
+  word-break: break-word;
+}
+.day-row.is-rest .day-txt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.day-row.is-match .day-txt {
+  color: var(--accent);
+  font-weight: 800;
+}
+.day-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.tag-today {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent);
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.go {
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.day-row.is-match .go {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Info rows */
+.kv-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.kv-item:last-child { border-bottom: none; padding-bottom: 0; }
+.kv-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.redline-box {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 12-week overview table */
+.tbl-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+table.ov-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 780px;
+}
+.ov-tbl th, .ov-tbl td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 8px 7px;
+  text-align: left;
+  vertical-align: top;
+}
+.ov-tbl th {
+  background: var(--surface-2);
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.ov-tbl td:first-child, .ov-tbl th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+  min-width: 92px;
+}
+.ov-tbl th:first-child { background: var(--surface-2); z-index: 3; }
+.ov-cell-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ov-cell-btn.train { font-weight: 700; text-decoration: underline; text-decoration-color: var(--border); }
+.ov-cell-btn.match { color: var(--accent); font-weight: 800; }
+.ov-cell-btn.rest { color: var(--muted); cursor: default; text-decoration: none; }
+
+/* Module View */
+.phase-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.phase-tabs button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.phase-tabs button.active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+.mod-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.mod-pills button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.mod-pills button.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 700;
+}
+.mod-pills button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.mod-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.switch-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.switch-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.ctx-alert {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.sec-head {
+  margin: 16px 0 8px;
+}
+.sec-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sec-head p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ex-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: opacity 0.15s;
+}
+.ex-card.done {
+  opacity: 0.55;
+}
+.ex-card.done .ex-name {
+  text-decoration: line-through;
+}
+.ex-chk {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--ok);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.ex-body {
+  flex: 1;
+  min-width: 0;
+}
+.ex-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ex-code {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.ex-name {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 2px 0 6px;
+}
+.ex-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tag {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.tag.timer-btn {
+  background: var(--bg);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tag.timer-btn:active {
+  transform: scale(0.96);
+}
+.yt-mini {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 2px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.yt-mini:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Links tab */
+.search-box {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.link-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  margin-bottom: 7px;
+}
+.link-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.mod-chip {
+  font-size: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 5px;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+.yt-btn {
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Profile & Testing */
+.fp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 600px) {
+  .fp-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.fp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.fp-card.target {
+  border-style: dashed;
+  border-color: var(--accent-border);
+}
+.fp-head {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.fp-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.fp-line {
+  font-size: 12px;
+  margin: 2px 0;
+}
+.fp-note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.kpi-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.kpi-tbl th, .kpi-tbl td {
+  border-bottom: 1px solid var(--border);
+  padding: 7px 6px;
+  text-align: left;
+}
+.kpi-tbl th { color: var(--muted); font-weight: 700; }
+.list-clean {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.list-clean li { margin-bottom: 6px; }
+
+/* Bottom Timer Bar */
+.timer-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  max-width: 736px;
+  margin: 0 auto;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 50;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+}
+.timer-bar.show { display: flex; }
+.timer-bar.finished {
+  background: var(--accent);
+  color: #ffffff;
+}
+.tm-info { min-width: 0; }
+.tm-lbl { font-size: 11px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tm-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.tm-btns button {
+  background: rgba(255,255,255,0.18);
+  color: inherit;
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-top">
+    <div class="title-wrap">
+      <h1 id="hdr-name">週期課表</h1>
+      <div class="subtitle" id="hdr-sub"></div>
+    </div>
+    <div class="head-actions">
+      <span class="badge-vas" id="hdr-vas"></span>
+      <button class="icon-btn" id="theme-toggle" title="切換深淺色">◐</button>
+    </div>
+  </div>
+  <nav class="tabs" id="main-tabs">
+    <button data-tab="wk" class="active">每週課表</button>
+    <button data-tab="ov">週期總表</button>
+    <button data-tab="md">模組課表</button>
+    <button data-tab="mc" id="tab-mc-btn">專項機制</button>
+    <button data-tab="lk" id="tab-lk-btn">動作連結</button>
+    
+  </nav>
+</header>
+
+<main>
+  <!-- Tab 1: Weekly -->
+  <section id="panel-wk" class="panel active">
+    <div class="week-bar-wrap">
+      <div class="week-strip" id="week-strip"></div>
+      <button class="now-btn" id="btn-jump-now">本週</button>
+    </div>
+    <div id="wk-content"></div>
+  </section>
+
+  <!-- Tab 2: 12-Week Overview -->
+  <section id="panel-ov" class="panel">
+    <div id="ov-content"></div>
+  </section>
+
+  <!-- Tab 3: Modules -->
+  <section id="panel-md" class="panel">
+    <div class="phase-tabs" id="phase-tabs">
+      <button data-p="0">Phase I 基礎期</button>
+      <button data-p="1">Phase II 轉化期</button>
+      <button data-p="2">Phase III 峰值/減量</button>
+    </div>
+    <div class="mod-pills" id="mod-pills"></div>
+    <div class="mod-controls">
+      <label class="switch-label">
+        <input type="checkbox" id="fatigue-toggle">
+        <span id="fatigue-lbl">疲勞降階模式</span>
+      </label>
+      <button class="icon-btn" id="reset-chk-btn">清除今日勾選</button>
+    </div>
+    <div id="md-ctx-alert"></div>
+    <div id="md-content"></div>
+  </section>
+
+  <!-- Tab 3.5: Sport Mechanics -->
+  <section id="panel-mc" class="panel">
+    <div id="mc-content"></div>
+  </section>
+
+  <!-- Tab 4: Exercise Links -->
+  <section id="panel-lk" class="panel">
+    <input type="search" class="search-box" id="link-search" placeholder="搜尋動作名稱或代碼（例如：深蹲、S1、P1）...">
+    <div id="lk-content"></div>
+  </section>
+
+  <!-- Tab 5: Profile & Testing -->
+  <section id="panel-pf" class="panel">
+    <div id="pf-content"></div>
+  </section>
+</main>
+
+<!-- Bottom Countdown Timer -->
+<div class="timer-bar" id="timer-bar">
+  <div class="tm-info">
+    <div class="tm-lbl" id="tm-lbl">計時器</div>
+    <div class="tm-val" id="tm-val">00:00</div>
+  </div>
+  <div class="tm-btns">
+    <button id="tm-pause">暫停</button>
+    <button id="tm-reset">重設</button>
+    <button id="tm-close">關閉</button>
+  </div>
+</div>
+
+<script>
+const D={"bio":["LCY","","2026-12-28～2027-01-24（4 週）"],"emoji":"🏋️","vas":"","dates":["2026-12-28","2027-01-04","2027-01-11","2027-01-18"],"no":["W01 (12/28)","W02 (1/4)","W03 (1/11)","W04 (1/18)"],"phase":["一般準備期｜解剖適應","一般準備期｜解剖適應","一般準備期｜解剖適應","一般準備期｜解剖適應"],"big":["一般準備期｜解剖適應","一般準備期｜解剖適應","一般準備期｜解剖適應","一般準備期｜解剖適應"],"sub":["學會停穩","雙腳落地加量","單腳承接","減量與檢核"],"int":["RIR 3–4","RIR 2–3","RIR 2","RIR 3–4"],"dn":["5","5","5","5"],"sr":["","","",""],"str":["","","",""],"cond":["","","",""],"weekNotes":["這週先把動作做對，重量保守。每天記投球數、有沒有全力投、肩肘不適和疲勞（0–10）。疲勞 7 分以上，或前一天比賽有投球，就開疲勞模式，重訓動作各少做 1 組。","落地聲音越小越好，左右腳踩一樣重。每天記得回報。累就開疲勞模式。","這週最重，睡眠和吃要跟上。單腳落地不穩就退回雙腳。","量變少是故意的，把動作做漂亮，月底拍影片回報。\n週五：看完回報再排下個月"],"days":[["A 下肢力量與雙腳落地","A 下肢力量與雙腳落地","A 下肢力量與雙腳落地","A 下肢力量與雙腳落地（減量）"],["晚間 活動度與前腳控制（20–30 分鐘）","晚間 活動度與前腳控制（20–30 分鐘）","晚間 活動度與前腳控制（20–30 分鐘）","晚間 活動度與前腳控制（20–30 分鐘）"],["B 上肢拉與旋轉","B 上肢拉與旋轉","B 上肢拉與旋轉","B 上肢拉與旋轉（減量）"],["晚間 活動度與前腳控制（20–30 分鐘）","晚間 活動度與前腳控制（20–30 分鐘）","晚間 活動度與前腳控制（20–30 分鐘）","晚間 活動度與前腳控制（20–30 分鐘）"],["C 單腳力量與低幅彈跳","C 單腳力量與低幅彈跳","C 單腳力量與低幅彈跳","★ 月底回報：落地影片、投球數、肩肘與疲勞分數｜C 單腳力量與低幅彈跳（減量）"],["休息；有友誼賽或投球就記下投球數","休息；有友誼賽或投球就記下投球數","休息；有友誼賽或投球就記下投球數","休息；有友誼賽或投球就記下投球數"],["Off 完全休息","Off 完全休息","Off 完全休息","Off 完全休息"]],"dayOverrides":[{"week":0,"day":0,"m":0},{"week":0,"day":1,"m":1},{"week":0,"day":2,"m":2},{"week":0,"day":3,"m":3},{"week":0,"day":4,"m":4,"note":"元旦。場地沒開就改週六練；週六也不行就跳過，不用補。"},{"week":1,"day":0,"m":5},{"week":1,"day":1,"m":6},{"week":1,"day":2,"m":7},{"week":1,"day":3,"m":8},{"week":1,"day":4,"m":9},{"week":2,"day":0,"m":10},{"week":2,"day":1,"m":11},{"week":2,"day":2,"m":12},{"week":2,"day":3,"m":13},{"week":2,"day":4,"m":14},{"week":3,"day":0,"m":15},{"week":3,"day":1,"m":16},{"week":3,"day":2,"m":17},{"week":3,"day":3,"m":18},{"week":3,"day":4,"m":19}],"phaseByWeek":[0,1,2,3],"phaseTabs":["W01 12/28","W02 1/4","W03 1/11","W04 1/18"],"modsPerPhase":5,"mods":["週一 A 下肢力量與雙腳落地","週二 晚間 活動度與前腳控制（20–30 分鐘）","週三 B 上肢拉與旋轉","週四 晚間 活動度與前腳控制（20–30 分鐘）","週五 C 單腳力量與低幅彈跳","週一 A 下肢力量與雙腳落地","週二 晚間 活動度與前腳控制（20–30 分鐘）","週三 B 上肢拉與旋轉","週四 晚間 活動度與前腳控制（20–30 分鐘）","週五 C 單腳力量與低幅彈跳","週一 A 下肢力量與雙腳落地","週二 晚間 活動度與前腳控制（20–30 分鐘）","週三 B 上肢拉與旋轉","週四 晚間 活動度與前腳控制（20–30 分鐘）","週五 C 單腳力量與低幅彈跳","週一 A 下肢力量與雙腳落地（減量）","週二 晚間 活動度與前腳控制（20–30 分鐘）","週三 B 上肢拉與旋轉（減量）","週四 晚間 活動度與前腳控制（20–30 分鐘）","週五 C 單腳力量與低幅彈跳（減量）"],"modFatigue":[{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、A1、M3","codes":["S1","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]},{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、A1、M3","codes":["S1","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]},{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、A1、M3","codes":["S1","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]},{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、A1、M3","codes":["S1","A1","M3"]},{"text":"只做 M1、M3、M4","codes":["M1","M3","M4"]},{"text":"只做 S1、S2、A1、M3","codes":["S1","S2","A1","M3"]}],"secs":[{"t":"熱身啟動","h":"先做這一區，再開始爆發動作","b":[["S1","熱身",[["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["跨步前腳承接定格 Slow Stride and Hold",["2×3/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","休 30s"]],["俯臥YTW肩胛上旋活化 Prone Y-T-W Raise",["2×8","趴著把手臂抬成 Y、T、W，不聳肩","不聳肩","不拿重量","休 45s"]],["跨步前腳承接定格 Slow Stride and Hold",["2×3/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","第 1 組拍正面影片","休 30s"]],["單腳長力臂臀橋等長 Single-Leg Long-Lever Glute Bridge Hold",["2×20s/側","仰躺、腳跟放遠，單腳撐起臀部停住，骨盆保持水平","左腳先做","休 45s"]],["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["跨步前腳承接定格 Slow Stride and Hold",["3×3/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","休 30s"]],["俯臥YTW肩胛上旋活化 Prone Y-T-W Raise",["2×8","趴著把手臂抬成 Y、T、W，不聳肩","不聳肩","不拿重量","休 45s"]],["跨步前腳承接定格 Slow Stride and Hold",["3×3/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","休 30s"]],["單腳長力臂臀橋等長 Single-Leg Long-Lever Glute Bridge Hold",["2×20s/側","仰躺、腳跟放遠，單腳撐起臀部停住，骨盆保持水平","左腳先做","休 45s"]],["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["跨步前腳承接定格 Slow Stride and Hold",["3×4/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","休 30s"]],["俯臥YTW肩胛上旋活化 Prone Y-T-W Raise",["2×8","趴著把手臂抬成 Y、T、W，不聳肩","不聳肩","不拿重量","休 45s"]],["跨步前腳承接定格 Slow Stride and Hold",["3×4/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","第 1 組拍正面影片","休 30s"]],["單腳長力臂臀橋等長 Single-Leg Long-Lever Glute Bridge Hold",["2×20s/側","仰躺、腳跟放遠，單腳撐起臀部停住，骨盆保持水平","左腳先做","休 45s"]],["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["跨步前腳承接定格 Slow Stride and Hold",["2×3/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","休 30s"]],["俯臥YTW肩胛上旋活化 Prone Y-T-W Raise",["2×8","趴著把手臂抬成 Y、T、W，不聳肩","不聳肩","不拿重量","休 45s"]],["跨步前腳承接定格 Slow Stride and Hold",["2×3/側","慢慢往前跨一步，前腳全腳掌踩穩，停 5 秒，膝蓋不往前跑也不往外倒","左腳先做","每次停 5 秒","休 30s"]],["單腳長力臂臀橋等長 Single-Leg Long-Lever Glute Bridge Hold",["2×20s/側","仰躺、腳跟放遠，單腳撐起臀部停住，骨盆保持水平","左腳先做","休 45s"]]]],["S2","熱身",[["雙腳快速下沉定格 Snap Down",["3×4","快速下蹲後停住，落地無聲，膝蓋不鎖死","左右腳平均踩","停 2 秒","休 45s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕，做完不能痠痛","休 45s","注意：肩肘會痛就停"]],["",[]],["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕","休 45s","注意：肩肘會痛就停"]],["雙腳快速下沉定格 Snap Down",["2×4","快速下蹲後停住，落地無聲，膝蓋不鎖死","左右腳平均踩","停 2 秒","休 45s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕，做完不能痠痛","休 45s","注意：肩肘會痛就停"]],["",[]],["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕","休 45s","注意：肩肘會痛就停"]],["雙腳快速下沉定格 Snap Down",["2×4","快速下蹲後停住，落地無聲，膝蓋不鎖死","左右腳平均踩","停 2 秒","休 45s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕，做完不能痠痛","休 45s","注意：肩肘會痛就停"]],["",[]],["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕","休 45s","注意：肩肘會痛就停"]],["雙腳快速下沉定格 Snap Down",["2×3","快速下蹲後停住，落地無聲，膝蓋不鎖死","左右腳平均踩","停 2 秒","休 45s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕，做完不能痠痛","休 45s","注意：肩肘會痛就停"]],["",[]],["單腳站立骨盆抗側傾 Single-Leg Stance Pelvic Hold",["2×8/側","單腳站穩，骨盆保持水平，不往旁邊掉","左腳先做","休 30s"]],["側躺肩外旋 Side-Lying External Rotation",["2×12/側","側躺，手肘貼身彎 90 度，拿輕重量慢慢往上轉，再慢慢放下","重量很輕","休 45s","注意：肩肘會痛就停"]]]],["S3","熱身",[["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["徒手單腳快速下沉定格 Single-Leg Snap Down",["2×3/側","快速下沉成單腳支撐後停住，膝蓋對齊腳尖","左腳先做","停 2 秒","休 45s"]],["",[]],["",[]],["",[]],["",[]],["徒手單腳快速下沉定格 Single-Leg Snap Down",["2×3/側","快速下沉成單腳支撐後停住，膝蓋對齊腳尖","左腳先做","停 2 秒","休 45s"]],["",[]],["",[]],["",[]],["",[]],["徒手單腳快速下沉定格 Single-Leg Snap Down",["2×3/側","快速下沉成單腳支撐後停住，膝蓋對齊腳尖","左腳先做","停 2 秒","休 45s"]]]]]},{"t":"爆發動作","h":"趁體力最好的時候做，每下全力","b":[["P1","爆發",[["",[]],["",[]],["藥球側向旋轉拋 Rotational Medicine Ball Scoop Toss",["3×4/側","側對牆站，先坐到後腳，再轉髖把球從腰旁拋向牆","左右都做","球選輕的，速度要快","休 60s"]],["",[]],["踝關節微幅快速彈動 Ankle Pogo Hop",["2×10","膝微彎，只用腳踝小幅快速彈跳","跳很低，腳碰地就彈起","休 60s"]],["雙腳跳落地停穩 Jump and Stick",["3×3","輕輕往上跳，雙腳同時落地，安靜停住 2 秒，左右腳平均踩","跳五成力就好","聲音越小越好","休 60s"]],["",[]],["藥球側向旋轉拋 Rotational Medicine Ball Scoop Toss",["3×5/側","側對牆站，先坐到後腳，再轉髖把球從腰旁拋向牆","左右都做","球選輕的，速度要快","休 60s"]],["",[]],["踝關節微幅快速彈動 Ankle Pogo Hop",["3×10","膝微彎，只用腳踝小幅快速彈跳","跳很低，腳碰地就彈起","休 60s"]],["雙腳跳落地停穩 Jump and Stick",["4×3","輕輕往上跳，雙腳同時落地，安靜停住 2 秒，左右腳平均踩","跳七成力","聲音越小越好","休 60s"]],["",[]],["藥球側向旋轉拋 Rotational Medicine Ball Scoop Toss",["4×4/側","側對牆站，先坐到後腳，再轉髖把球從腰旁拋向牆","左右都做","球選輕的，速度要快","休 60s"]],["",[]],["踝關節微幅快速彈動 Ankle Pogo Hop",["3×12","膝微彎，只用腳踝小幅快速彈跳","跳很低，腳碰地就彈起","休 60s"]],["雙腳跳落地停穩 Jump and Stick",["2×3","輕輕往上跳，雙腳同時落地，安靜停住 2 秒，左右腳平均踩","跳七成力","第 1 組拍正面影片","休 60s"]],["",[]],["藥球側向旋轉拋 Rotational Medicine Ball Scoop Toss",["2×4/側","側對牆站，先坐到後腳，再轉髖把球從腰旁拋向牆","左右都做","球選輕的，速度要快","休 60s"]],["",[]],["踝關節微幅快速彈動 Ankle Pogo Hop",["2×10","膝微彎，只用腳踝小幅快速彈跳","跳很低，腳碰地就彈起","休 60s"]]]],["P2","爆發",[["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["",[]],["跨步單腳落地停穩 Step to Single-Leg Stick",["3×3/側","往前小跨一步，單腳落地停住 2 秒，膝蓋對齊腳尖","小步就好","左腳先做","停 2 秒","休 60s"]],["",[]],["",[]],["",[]],["",[]],["跨步單腳落地停穩 Step to Single-Leg Stick",["2×3/側","往前小跨一步，單腳落地停住 2 秒，膝蓋對齊腳尖","小步就好","左腳先做","停 2 秒","第 1 組拍正面影片","休 60s"]]]]]},{"t":"肌力訓練","h":"主項先做，做好動作再加重量","b":[["A1","肌力",[["槓鈴背蹲舉 Barbell Back Squat",["3×6","槓放上背，蹲到大腿約與地面平行再站起，膝蓋跟腳尖同方向","RIR 3–4","休 2–3m","注意：握槓時肩膀不舒服就改前蹲舉"]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["3×8","髖往後推、背打直，把槓拉向肚臍","RIR 3–4","休 90s"]],["",[]],["保加利亞分腿蹲 Bulgarian Split Squat",["3×6/側","後腳放椅上，前腳往下蹲，膝蓋對齊腳尖","左腳先做","RIR 3–4","休 90s"]],["槓鈴背蹲舉 Barbell Back Squat",["3×5","槓放上背，蹲到大腿約與地面平行再站起，膝蓋跟腳尖同方向","RIR 2–3","休 2–3m","注意：握槓時肩膀不舒服就改前蹲舉"]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["3×8","髖往後推、背打直，把槓拉向肚臍","RIR 2–3","休 90s"]],["",[]],["保加利亞分腿蹲 Bulgarian Split Squat",["3×6/側","後腳放椅上，前腳往下蹲，膝蓋對齊腳尖","左腳先做","RIR 2–3","休 90s"]],["槓鈴背蹲舉 Barbell Back Squat",["4×4","槓放上背，蹲到大腿約與地面平行再站起，膝蓋跟腳尖同方向","RIR 2","休 2–3m","注意：握槓時肩膀不舒服就改前蹲舉"]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["4×6","髖往後推、背打直，把槓拉向肚臍","RIR 2","休 90s"]],["",[]],["保加利亞分腿蹲 Bulgarian Split Squat",["3×5/側","後腳放椅上，前腳往下蹲，膝蓋對齊腳尖","左腳先做","RIR 2","休 90s"]],["槓鈴背蹲舉 Barbell Back Squat",["2×4","槓放上背，蹲到大腿約與地面平行再站起，膝蓋跟腳尖同方向","RIR 3–4","休 2–3m","注意：握槓時肩膀不舒服就改前蹲舉"]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["2×8","髖往後推、背打直，把槓拉向肚臍","RIR 3–4","休 90s"]],["",[]],["保加利亞分腿蹲 Bulgarian Split Squat",["2×5/側","後腳放椅上，前腳往下蹲，膝蓋對齊腳尖","左腳先做","RIR 3–4","休 90s"]]]],["A2","肌力",[["羅馬尼亞硬舉 Romanian Deadlift",["3×8","膝微彎，屁股往後推讓槓沿大腿下滑，再夾臀站起","下放 3 秒","RIR 3–4","休 90s","注意：下背不拱"]],["",[]],["伏地挺身 Push-Up",["3×8","身體一直線，胸口貼近地面再推起","休 60s","注意：肩肘會痛就停"]],["",[]],["單腳羅馬尼亞硬舉 Single-Leg RDL",["2×8/側","單腳站，屁股往後推，背打直，骨盆不要翻開","左腳先做","骨盆不翻開","RIR 3–4","休 90s"]],["羅馬尼亞硬舉 Romanian Deadlift",["3×6","膝微彎，屁股往後推讓槓沿大腿下滑，再夾臀站起","下放 3 秒","RIR 2–3","休 90s","注意：下背不拱"]],["",[]],["伏地挺身 Push-Up",["3×10","身體一直線，胸口貼近地面再推起","休 60s","注意：肩肘會痛就停"]],["",[]],["單腳羅馬尼亞硬舉 Single-Leg RDL",["2×8/側","單腳站，屁股往後推，背打直，骨盆不要翻開","左腳先做","骨盆不翻開","RIR 2–3","休 90s"]],["羅馬尼亞硬舉 Romanian Deadlift",["3×6","膝微彎，屁股往後推讓槓沿大腿下滑，再夾臀站起","下放 3 秒","RIR 2","休 90s","注意：下背不拱"]],["",[]],["伏地挺身 Push-Up",["3×12","身體一直線，胸口貼近地面再推起","休 60s","注意：肩肘會痛就停"]],["",[]],["單腳羅馬尼亞硬舉 Single-Leg RDL",["3×6/側","單腳站，屁股往後推，背打直，骨盆不要翻開","左腳先做","骨盆不翻開","RIR 2","休 90s"]],["羅馬尼亞硬舉 Romanian Deadlift",["2×6","膝微彎，屁股往後推讓槓沿大腿下滑，再夾臀站起","下放 3 秒","RIR 3–4","休 90s","注意：下背不拱"]],["",[]],["伏地挺身 Push-Up",["2×10","身體一直線，胸口貼近地面再推起","休 60s","注意：肩肘會痛就停"]],["",[]],["單腳羅馬尼亞硬舉 Single-Leg RDL",["2×6/側","單腳站，屁股往後推，背打直，骨盆不要翻開","左腳先做","骨盆不翻開","RIR 3–4","休 90s"]]]],["A3","肌力",[["引體向上 Pull-Up",["3×5","手抓單槓，把胸口拉向槓，再慢慢放下","RIR 2–3","慢慢放下","休 90s"]],["",[]],["長力臂哥本哈根內收支撐 Long-Lever Copenhagen Plank",["2×15s/側","側撐、上腳腳踝放椅上，身體保持一直線","做不到就把膝蓋放在椅上","休 45s"]],["",[]],["雙腳滑盤控制腿後勾 Slider Hamstring Curl",["2×6","仰躺抬臀，雙腳慢慢滑出去再勾回來","沒有滑盤就用毛巾","休 60s"]],["引體向上 Pull-Up",["3×6","手抓單槓，把胸口拉向槓，再慢慢放下","RIR 2–3","慢慢放下","休 90s"]],["",[]],["長力臂哥本哈根內收支撐 Long-Lever Copenhagen Plank",["2×20s/側","側撐、上腳腳踝放椅上，身體保持一直線","做不到就把膝蓋放在椅上","休 45s"]],["",[]],["雙腳滑盤控制腿後勾 Slider Hamstring Curl",["2×8","仰躺抬臀，雙腳慢慢滑出去再勾回來","沒有滑盤就用毛巾","休 60s"]],["引體向上 Pull-Up",["3×6","手抓單槓，把胸口拉向槓，再慢慢放下","RIR 2–3","慢慢放下","休 90s"]],["",[]],["長力臂哥本哈根內收支撐 Long-Lever Copenhagen Plank",["3×20s/側","側撐、上腳腳踝放椅上，身體保持一直線","做不到就把膝蓋放在椅上","休 45s"]],["",[]],["雙腳滑盤控制腿後勾 Slider Hamstring Curl",["2×8","仰躺抬臀，雙腳慢慢滑出去再勾回來","沒有滑盤就用毛巾","休 60s"]],["引體向上 Pull-Up",["2×5","手抓單槓，把胸口拉向槓，再慢慢放下","RIR 2–3","慢慢放下","休 90s"]],["",[]],["長力臂哥本哈根內收支撐 Long-Lever Copenhagen Plank",["2×15s/側","側撐、上腳腳踝放椅上，身體保持一直線","做不到就把膝蓋放在椅上","休 45s"]],["",[]],["雙腳滑盤控制腿後勾 Slider Hamstring Curl",["2×6","仰躺抬臀，雙腳慢慢滑出去再勾回來","沒有滑盤就用毛巾","休 60s"]]]],["A4","肌力",[["單側大重量農夫走路 Suitcase Carry",["2×20m/側","單手提重物走路，身體不往旁邊歪","身體不歪","休 60s"]],["",[]],["",[]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["2×8","髖往後推、背打直，把槓拉向肚臍","RIR 3–4","休 90s"]],["單側大重量農夫走路 Suitcase Carry",["2×20m/側","單手提重物走路，身體不往旁邊歪","身體不歪","休 60s"]],["",[]],["",[]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["3×8","髖往後推、背打直，把槓拉向肚臍","RIR 2–3","休 90s"]],["單側大重量農夫走路 Suitcase Carry",["3×20m/側","單手提重物走路，身體不往旁邊歪","身體不歪","休 60s"]],["",[]],["",[]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["3×8","髖往後推、背打直，把槓拉向肚臍","RIR 2","休 90s"]],["單側大重量農夫走路 Suitcase Carry",["2×20m/側","單手提重物走路，身體不往旁邊歪","身體不歪","休 60s"]],["",[]],["",[]],["",[]],["槓鈴俯身划船 Barbell Bent-Over Row",["2×8","髖往後推、背打直，把槓拉向肚臍","RIR 3–4","休 90s"]]]]]},{"t":"伸展與收操","h":"組間只做輕鬆活動，靜態伸展課後做","b":[["M1","收操",[["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["晚上 2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["晚上 2×8/側","側躺屈膝，上手往後打開"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["晚上 2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["晚上 2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["晚上 2×8/側","側躺屈膝，上手往後打開"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["晚上 2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["晚上 2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["晚上 2×8/側","側躺屈膝，上手往後打開"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["晚上 2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["晚上 2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["晚上 2×8/側","側躺屈膝，上手往後打開"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]],["九十九十姿髖內外轉動態切換 90/90 Hip Switch",["晚上 2×8/側","坐姿雙膝彎 90 度，左右輪流倒"]]]],["M2","收操",[["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["晚上 2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["晚上 2×30s","跪姿手肘放椅上，胸口往下沉"]],["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["課後鴿式臀肌外旋靜態延展 Pigeon Stretch",["晚上 2×30s/側","前腳橫放身前，身體慢慢往下"]],["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["晚上 2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["晚上 2×30s","跪姿手肘放椅上，胸口往下沉"]],["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["課後鴿式臀肌外旋靜態延展 Pigeon Stretch",["晚上 2×30s/側","前腳橫放身前，身體慢慢往下"]],["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["晚上 2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["晚上 2×30s","跪姿手肘放椅上，胸口往下沉"]],["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["課後鴿式臀肌外旋靜態延展 Pigeon Stretch",["晚上 2×30s/側","前腳橫放身前，身體慢慢往下"]],["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["晚上 2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["高跪姿足踝距下關節動態滑動 Half-Kneeling Ankle Mobility",["2×8/側","高跪姿，重心前移，輕鬆活動腳踝"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["晚上 2×30s","跪姿手肘放椅上，胸口往下沉"]],["課後高跪姿髂腰肌後傾伸展 Half-Kneeling Hip Flexor Stretch",["2×30s/側","高跪姿夾臀，身體微往前，膝下墊軟墊"]],["課後鴿式臀肌外旋靜態延展 Pigeon Stretch",["晚上 2×30s/側","前腳橫放身前，身體慢慢往下"]]]],["M3","收操",[["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["2×8/側","側躺屈膝，上手往後打開"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["2×30s","跪姿手肘放椅上，胸口往下沉"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["2×8/側","側躺屈膝，上手往後打開"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["2×30s","跪姿手肘放椅上，胸口往下沉"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["2×8/側","側躺屈膝，上手往後打開"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["2×30s","跪姿手肘放椅上，胸口往下沉"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後側躺下壓胸椎旋轉伸展 Side-Lying Open Book",["2×8/側","側躺屈膝，上手往後打開"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["課後跪姿祈禱式胸椎闊背延展 Kneeling Prayer Stretch",["2×30s","跪姿手肘放椅上，胸口往下沉"]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]]]],["M4","收操",[["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]],["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]],["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]],["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]],["90/90橫膈膜呼吸 90/90 Breathing",["晚上 3m","小腿放椅上，鼻吸 4 秒、嘴吐 8 秒"]],["",[]]]]]}],"blueprint":[{"t":"1–2 月｜一般準備期","d":""},{"t":"2–3 月｜一般準備期","d":""}],"mech":null,"pains":[],"hist":[],"contra":[],"tests":[],"kpi":[],"regs":[],"notes":[],"diag":[],"focus":[],"goals":[],"plan":[],"scr":[],"exec_sum":"","links":[]};
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+// Theme toggle
+const rootEl=document.documentElement;
+$('#theme-toggle').onclick=()=>{
+  const cur=rootEl.getAttribute('data-theme');
+  const isDark=cur==='dark'||(!cur&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  rootEl.setAttribute('data-theme',isDark?'light':'dark');
+};
+
+if(!D||!D.bio||!D.dates){
+  const el=document.getElementById('wk-content');
+  if(el) el.innerHTML='<div class="card" style="color:var(--danger);font-weight:700;">⚠️ 這是空白公版，請用 build.py 帶入選手資料。</div>';
+} else {
+
+// Date helpers
+function parseDate(s){
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(y,m-1,d);
+}
+function addDays(dt,n){
+  const d=new Date(dt);d.setDate(d.getDate()+n);return d;
+}
+function fmtMD(dt){
+  return `${dt.getMonth()+1}/${dt.getDate()}`;
+}
+function fmtYMD(dt){
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+const todayObj=new Date();
+const todayStr=fmtYMD(todayObj);
+
+// Find current week index based on todayStr
+let currentWeekIdx=0;
+for(let i=0;i<D.dates.length;i++){
+  const st=parseDate(D.dates[i]);
+  const ed=addDays(st,6);
+  if(todayObj>=st && todayObj<=addDays(ed,1)){
+    currentWeekIdx=i;break;
+  }
+}
+if(todayObj>addDays(parseDate(D.dates[D.dates.length-1]),6)) currentWeekIdx=D.dates.length-1;
+
+let selWeek=currentWeekIdx;
+let selMod=0;
+while(D.mods && !D.mods[selMod] && selMod<D.mods.length-1) selMod++;
+let weekNoteForMod='';
+const modsPerPhase=D.modsPerPhase||Math.max(1,Math.round((D.mods?D.mods.length:12)/3));
+
+// Classify day cell (generic + data-driven regex overrides)
+function classifyDay(t, wIdx){
+  if(!t) return 'rest';
+  if((D.matchRegex && new RegExp(D.matchRegex).test(t)) || /^★/.test(t) || /賽中|決賽|開賽|出賽|測力板|複測|後測|複檢|牛棚|實戰/.test(t)){
+    return 'match';
+  }
+  if(D.restRegex && new RegExp(D.restRegex).test(t)) return 'rest';
+  if(/\b(?:Module|Mod)\s*[A-E]\b/i.test(t) || /(?:^|\b|★)D[1-5]\b|Day\s*[1-5]/i.test(t)){
+    return 'train';
+  }
+  if(/完全休息|Off|恢復|卸載|過磅|技術|集訓|對練|戰術|打擊\/蹲捕/.test(t)){
+    return 'rest';
+  }
+  return 'train';
+}
+
+// Map day cell to module column + context note (generic + data-driven D.dayOverrides)
+function mapDayModule(t, wIdx, dIdx){
+  if(!t) return {m:-1, note:''};
+  let note=(D.weekNotes && D.weekNotes[wIdx])?D.weekNotes[wIdx]:'';
+  if(Array.isArray(D.dayOverrides)){
+    for(const ov of D.dayOverrides){
+      const wkOk=(ov.week===undefined || ov.week===wIdx) && (!ov.weeks || ov.weeks.includes(wIdx));
+      const dayOk=(ov.day===undefined || ov.day===dIdx);
+      const txtOk=(!ov.match || new RegExp(ov.match).test(t));
+      if(wkOk && dayOk && txtOk){
+        if(ov.note!==undefined) note=ov.note;
+        if(ov.m!==undefined) return {m:ov.m, note};
+        break;
+      }
+    }
+  }
+  const mMatch=t.match(/\b(?:Module|Mod)\s*([A-E])\b/i);
+  const dMatch=!mMatch ? t.match(/(?:^|\b|★)D([1-5])\b|Day\s*([1-5])/i) : null;
+  if(mMatch || dMatch){
+    const letterIdx=mMatch ? (mMatch[1].toUpperCase().charCodeAt(0)-65) : (Number(dMatch[1]||dMatch[2])-1);
+    let pIdx=0;
+    if(/P1基礎|Phase\s*I\b/i.test(t)) pIdx=0;
+    else if(/P2-PAPE|P2轉化|Phase\s*II\b/i.test(t)) pIdx=1;
+    else if(/P3峰值|P3減量|Phase\s*III\b/i.test(t)) pIdx=2;
+    else if(Array.isArray(D.phaseByWeek) && D.phaseByWeek[wIdx]!==undefined) pIdx=Number(D.phaseByWeek[wIdx]);
+    else{
+      const phStr=(D.phase && D.phase[wIdx])||'';
+      if(/Phase\s*III/i.test(phStr)) pIdx=2;
+      else if(/Phase\s*II/i.test(phStr)) pIdx=1;
+      else pIdx=0;
+    }
+    if(letterIdx>=modsPerPhase) return {m:-1, note};
+    const mIdx=pIdx*modsPerPhase+letterIdx;
+    if(mIdx<0 || mIdx>=(D.mods?D.mods.length:0)) return {m:-1, note};
+    return {m:mIdx, note};
+  }
+  return {m:-1, note};
+}
+
+// Header & phase tabs init
+$('#hdr-name').textContent=(D.emoji||'🏋️')+' '+D.bio[0];
+$('#hdr-sub').textContent=D.bio[1]||'';
+const vasEl=$('#hdr-vas');
+vasEl.textContent=D.vas||'';
+if(!D.vas) vasEl.style.display='none';
+if(/預警|VAS\s*[1-9]/.test(D.vas||'') || (D.hist&&D.hist.length) || (D.pains&&D.pains.length)) vasEl.classList.add('warn');
+if(Array.isArray(D.phaseTabs) && D.phaseTabs.length===3){
+  $$('#phase-tabs button').forEach((b,idx)=>{ b.textContent=D.phaseTabs[idx]; });
+}
+if(D.modsPerPhase && Array.isArray(D.phaseTabs)){
+  $('#phase-tabs').innerHTML=D.phaseTabs.map((t,i)=>`<button data-p="${i}">${esc(t)}</button>`).join('');
+}
+$$('#phase-tabs button').forEach((b,p)=>{ if(D.mods && !D.mods.slice(p*modsPerPhase,p*modsPerPhase+modsPerPhase).some(Boolean)) b.style.display='none'; });
+const ovBtn=$('#main-tabs button[data-tab="ov"]');
+if(ovBtn){
+  const wkMatch=((D.bio&&D.bio[2])||'').match(/(?:^|[^第\d])(\d+(?:[–\-~～]\d+)?)\s*週/);
+  ovBtn.textContent=wkMatch ? `${wkMatch[1]} 週總表` : `${D.dates.length} 週總表`;
+}
+
+// Tab switching
+function switchTab(tabId){
+  $$('#main-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));
+  $$('main .panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tabId));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('#main-tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+// Render Week Strip & Weekly Content
+const WK_NAMES=['一','二','三','四','五','六','日'];
+function renderWeekStrip(){
+  const strip=$('#week-strip');
+  strip.innerHTML=D.dates.map((dtStr,i)=>{
+    const wCode=(D.no[i].match(/★?W\d+/)||[`W${i+1}`])[0];
+    const dt=parseDate(dtStr);
+    const isNow=i===currentWeekIdx;
+    const isAct=i===selWeek;
+    return `<button class="wk-pill ${isNow?'is-now':''} ${isAct?'active':''}" data-w="${i}">
+      <span>${esc(wCode)}</span>
+      <span class="dt">${fmtMD(dt)}</span>
+    </button>`;
+  }).join('');
+  $$('.wk-pill').forEach(btn=>btn.onclick=()=>{
+    selWeek=Number(btn.dataset.w);
+    renderWeekStrip();
+    renderWeekPanel();
+  });
+  const activePill=strip.querySelector('.wk-pill.active');
+  if(activePill){
+    activePill.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  }
+}
+$('#btn-jump-now').onclick=()=>{
+  selWeek=currentWeekIdx;
+  renderWeekStrip();
+  renderWeekPanel();
+};
+
+function renderWeekPanel(){
+  const w=selWeek;
+  const monDt=parseDate(D.dates[w]);
+  let daysHtml='<div class="day-list">';
+  for(let d=0;d<7;d++){
+    const curDt=addDays(monDt,d);
+    const ymd=fmtYMD(curDt);
+    const isToday=ymd===todayStr;
+    const txt=D.days[d][w];
+    const kind=classifyDay(txt,w);
+    const {m,note}=mapDayModule(txt,w,d);
+    const subTag=kind==='rest'
+      ? (/完全休息/.test(txt||'')?'完全休息日':'專項技術 / 恢復日（非重訓課表）')
+      : (m>=0 ? '' : (/測力板|複測|後測|複檢|牛棚|實戰/.test(txt||'')?(note||'專項測試 / 比賽里程碑（非重訓課表）'):''));
+    daysHtml+=`<div class="day-row is-${kind} ${isToday?'is-today':''}">
+      <div class="day-left">
+        <div class="day-date">
+          <div class="d-md">${fmtMD(curDt)}</div>
+          <div class="d-wk">週${WK_NAMES[d]}</div>
+        </div>
+        <div>
+          <div class="day-txt">${esc(txt||'休息')}${isToday?'<span class="tag-today">今日</span>':''}</div>
+          ${subTag?`<div class="day-sub">${esc(subTag)}</div>`:''}
+        </div>
+      </div>
+      ${m>=0?`<button class="go" data-m="${m}" data-w="${w}" data-note="${esc(note)}">看課表</button>`:''}
+    </div>`;
+  }
+  daysHtml+='</div>';
+
+  // Split conditioning & redline
+  const condRaw=D.cond[w]||'';
+  const [condMain,redPart]=condRaw.split('🛑');
+
+  $('#wk-content').innerHTML=`
+    <div class="phase-banner">
+      <div class="q">${esc(D.no[w])}｜${esc(D.phase[w])}</div>
+      <div class="sub">${esc(D.sub[w])}</div>
+      <div class="metrics-row">
+        <div class="metric-chip"><div class="k">肌力強度</div><div class="v">${esc(D.int[w])}</div></div>
+        <div class="metric-chip"><div class="k">每週訓練</div><div class="v">${esc(D.dn[w])} 天</div></div>
+      </div>
+    </div>
+    ${daysHtml}
+    ${(D.weekNotes[w]||condMain.trim()||redPart)?`<div class="card">
+      <div class="card-title">本週提醒</div>
+      ${D.weekNotes[w]?`<div class="kv-item" style="white-space:pre-line">${esc(D.weekNotes[w])}</div>`:''}
+      ${condMain.trim()?`<div class="kv-item">${esc(condMain.trim())}</div>`:''}
+      ${redPart?`<div class="redline-box">🛑 ${esc(redPart.trim())}</div>`:''}
+    </div>`:''}
+    ${(D.blueprint&&D.blueprint.length)?`<div class="card">
+      <div class="card-title">接下來的方向</div>
+      ${D.blueprint.map(b=>`<div class="kv-item"><div class="kv-label">${esc(b.t)}</div><div>${esc(b.d||'之後再排')}</div></div>`).join('')}
+    </div>`:''}
+  `;
+
+  $$('#wk-content .go').forEach(btn=>btn.onclick=()=>{
+    selMod=Number(btn.dataset.m);
+    weekNoteForMod=btn.dataset.note||'';
+    renderModulePanel();
+    switchTab('md');
+  });
+}
+
+// Render 12-week overview
+function renderOverview(){
+  let rows='';
+  for(let w=0;w<D.dates.length;w++){
+    const dt=parseDate(D.dates[w]);
+    const isNow=w===currentWeekIdx;
+    let dayCells='';
+    for(let d=0;d<7;d++){
+      const txt=D.days[d][w];
+      const kind=classifyDay(txt,w);
+      const {m,note}=mapDayModule(txt,w,d);
+      const shortTxt=(txt||'').replace(/●/g,'').replace(/\(P1基礎\)|\(P2-PAPE\)|\(P2轉化\)|\(P3峰值\)/g,'');
+      dayCells+=`<td><button class="ov-cell-btn ${kind}" ${m>=0?`data-m="${m}" data-w="${w}" data-note="${esc(note)}"`:''}>${esc(shortTxt)}</button></td>`;
+    }
+    rows+=`<tr style="${isNow?'background:var(--accent-bg);':''}">
+      <td>
+        <button class="ov-cell-btn train" data-jump-w="${w}">${esc(D.no[w])}</button>
+        <div style="font-size:10px;color:var(--muted)">${fmtMD(dt)}起</div>
+      </td>
+      <td>${esc(D.int[w])}</td>
+      
+      ${dayCells}
+    </tr>`;
+  }
+  $('#ov-content').innerHTML=`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">點擊週次可切換至該週詳細課表；點擊訓練日可直接開啟對應模組。</div>
+    <div class="tbl-wrap">
+      <table class="ov-tbl">
+        <thead>
+          <tr>
+            <th>週次</th>
+            <th>強度</th>
+            
+            <th>週一</th><th>週二</th><th>週三</th><th>週四</th><th>週五</th><th>週六</th><th>週日</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  $$('#ov-content [data-jump-w]').forEach(b=>b.onclick=()=>{
+    selWeek=Number(b.dataset.jumpW);
+    renderWeekStrip();
+    renderWeekPanel();
+    switchTab('wk');
+  });
+  $$('#ov-content [data-m]').forEach(b=>b.onclick=()=>{
+    selMod=Number(b.dataset.m);
+    selWeek=Number(b.dataset.w);
+    weekNoteForMod=b.dataset.note||'';
+    renderWeekStrip();
+    renderWeekPanel();
+    renderModulePanel();
+    switchTab('md');
+  });
+}
+
+// Parse fatigue regression rule (per-module D.modFatigue first, then fallback to D.str[selWeek])
+function getFatigueRule(w, modIdx){
+  if(D.modFatigue && D.modFatigue[modIdx]){
+    return D.modFatigue[modIdx];
+  }
+  const s=D.str[w]||'';
+  const m=s.match(/(?:(?:疲勞過多時[：:]\s*)?(?:採用|僅執行|僅做|疲勞留)|疲勞過多時[：:]\s*)\s*([A-Za-z0-9+()（）組\s]+)/);
+  if(!m) return null;
+  const rawRule=m[1].trim();
+  const codes=Array.from(rawRule.matchAll(/([A-Z]\d[a-z]?)/g)).map(x=>x[1]);
+  return codes.length?{text:rawRule,codes}:null;
+}
+
+// Build link lookup map: `${si}_${code}_${modIdx}` -> url
+const linkMap={};
+(D.links||[]).forEach(([si,code,modIdx,name,url])=>{
+  linkMap[`${si}_${code}_${modIdx}`]=url;
+});
+
+// Safe storage (fallback to memory when sandboxed iframe / preview blocks localStorage)
+const memStore={};
+const safeStore={
+  get(k){try{return window.localStorage.getItem(k);}catch(e){return memStore[k]||null;}},
+  set(k,v){try{window.localStorage.setItem(k,v);}catch(e){memStore[k]=v;}}
+};
+// Completion storage (athlete-scoped, resets daily)
+const CHK_KEY='sf_cycle_chk_'+(D.bio[0]||'athlete')+'_'+todayStr;
+let doneSet=new Set();
+try{doneSet=new Set(JSON.parse(safeStore.get(CHK_KEY)||'[]'));}catch(e){doneSet=new Set();}
+function saveDone(){
+  safeStore.set(CHK_KEY,JSON.stringify(Array.from(doneSet)));
+}
+$('#reset-chk-btn').onclick=()=>{
+  doneSet.clear();
+  saveDone();
+  renderModulePanel();
+};
+
+// Parse timer tags
+function parseTimerSeconds(tag){
+  let m=tag.match(/^(?:休\s*)?(\d+(?:\.\d+)?)\s*(s|秒|m|分|分鐘)$/i);
+  if(m){
+    const val=parseFloat(m[1]);
+    const unit=m[2].toLowerCase();
+    const sec=(unit==='m'||unit==='分'||unit==='分鐘')?Math.round(val*60):Math.round(val);
+    return {sec, type: tag.startsWith('休')?'休息倒數':'計時'};
+  }
+  m=tag.match(/×\s*(\d+(?:\.\d+)?)\s*(s|秒)/i);
+  if(m){
+    return {sec:Math.round(parseFloat(m[1])), type:'動作等長/計時'};
+  }
+  m=tag.match(/(\d+(?:\.\d+)?)\s*分鐘/);
+  if(m){
+    return {sec:Math.round(parseFloat(m[1])*60), type:'恢復呼吸計時'};
+  }
+  return null;
+}
+
+function renderModulePanel(){
+  const pIdx=Math.floor(selMod/modsPerPhase);
+  $$('#phase-tabs button').forEach(b=>b.classList.toggle('active',Number(b.dataset.p)===pIdx));
+
+  let pillsHtml='';
+  for(let i=0;i<modsPerPhase;i++){
+    const idx=pIdx*modsPerPhase+i;
+    if(idx>=D.mods.length) break;
+    if(!D.mods[idx]) continue;
+    const label=D.mods[idx].replace(/^Phase I+\s*-\s*/,'');
+    pillsHtml+=`<button class="${idx===selMod?'active':''}" data-m="${idx}">${esc(label)}</button>`;
+  }
+  $('#mod-pills').innerHTML=pillsHtml;
+  $$('#mod-pills button').forEach(b=>b.onclick=()=>{
+    selMod=Number(b.dataset.m);
+    weekNoteForMod='';
+    renderModulePanel();
+  });
+
+  const fRule=getFatigueRule(selWeek, selMod);
+  const fToggle=$('#fatigue-toggle');
+  const fLbl=$('#fatigue-lbl');
+  if(fRule){
+    fToggle.disabled=false;
+    fLbl.textContent=`疲勞降階（${D.no[selWeek].split(' ')[0]}：${fRule.text}）`;
+  }else{
+    fToggle.checked=false;
+    fToggle.disabled=true;
+    fLbl.textContent='疲勞降階（本週無規則）';
+  }
+  const isFatigue=fToggle.checked && fRule;
+
+  $('#md-ctx-alert').innerHTML=weekNoteForMod
+    ? `<div class="ctx-alert">📌 ${esc(weekNoteForMod)}</div>`
+    : '';
+
+  let html=`<div style="font-size:15px;font-weight:800;margin-bottom:4px;">${esc(D.mods[selMod])}</div>`;
+  D.secs.forEach((sec,si)=>{
+    const visibleRows=sec.b.filter(([code,,exArr])=>{
+      const item=exArr && exArr[selMod];
+      if(!item || !item[0]) return false;
+      return !isFatigue || fRule.codes.includes(code);
+    });
+    if(!visibleRows.length) return;
+    html+=`<div class="sec-head">
+      <h3>【區塊${['一','二','三','四','五'][si]}】${esc(sec.t)}</h3>
+      <p>${esc(sec.h)}</p>
+    </div>`;
+    visibleRows.forEach(([code,lab,exArr])=>{
+      const [exName,tags]=exArr[selMod];
+      const itemKey=`${selMod}_${code}`;
+      const isDone=doneSet.has(itemKey);
+      const url=linkMap[`${si}_${code}_${selMod}`];
+      const tagsHtml=(tags||[]).map(tg=>{
+        const tm=parseTimerSeconds(tg);
+        if(tm){
+          return `<button class="tag timer-btn" data-sec="${tm.sec}" data-label="${esc(exName)}｜${esc(tg)}">⏱ ${esc(tg)}</button>`;
+        }
+        return `<span class="tag">${esc(tg)}</span>`;
+      }).join('');
+
+      html+=`<div class="ex-card ${isDone?'done':''}" data-key="${itemKey}">
+        <input type="checkbox" class="ex-chk" ${isDone?'checked':''}>
+        <div class="ex-body">
+          <div class="ex-top">
+            <span class="ex-code">${esc(code)}｜${esc(lab)}</span>
+            ${url?`<a class="yt-mini" href="${esc(url)}" target="_blank" rel="noopener">▶ 示範</a>`:''}
+          </div>
+          <div class="ex-name">${esc(exName)}</div>
+          <div class="ex-tags">${tagsHtml}</div>
+        </div>
+      </div>`;
+    });
+  });
+
+  $('#md-content').innerHTML=html;
+
+  $$('#md-content .ex-chk').forEach(chk=>{
+    chk.onchange=()=>{
+      const card=chk.closest('.ex-card');
+      const k=card.dataset.key;
+      if(chk.checked){ doneSet.add(k); card.classList.add('done'); }
+      else { doneSet.delete(k); card.classList.remove('done'); }
+      saveDone();
+    };
+  });
+
+  $$('#md-content .timer-btn').forEach(btn=>{
+    btn.onclick=()=>startTimer(Number(btn.dataset.sec),btn.dataset.label);
+  });
+}
+
+$$('#phase-tabs button').forEach(b=>b.onclick=()=>{
+  const p=Number(b.dataset.p);
+  selMod=p*modsPerPhase;
+  while(!D.mods[selMod] && selMod<p*modsPerPhase+modsPerPhase-1) selMod++;
+  weekNoteForMod='';
+  renderModulePanel();
+});
+$('#fatigue-toggle').onchange=()=>renderModulePanel();
+
+// Timer Engine
+let tmTotal=0, tmRemain=0, tmTimer=null, tmPaused=false;
+const audioCtx=window.AudioContext||window.webkitAudioContext;
+function beep(){
+  try{
+    const ctx=new audioCtx();
+    [0,0.22].forEach(delay=>{
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
+      osc.type='sine';
+      osc.frequency.value=880;
+      gain.gain.setValueAtTime(0.25,ctx.currentTime+delay);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+0.18);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(ctx.currentTime+delay);
+      osc.stop(ctx.currentTime+delay+0.19);
+    });
+  }catch(e){}
+}
+function fmtClock(s){
+  const m=Math.floor(s/60);
+  const r=s%60;
+  return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+}
+function startTimer(sec,label){
+  clearInterval(tmTimer);
+  tmTotal=sec;tmRemain=sec;tmPaused=false;
+  const bar=$('#timer-bar');
+  bar.classList.remove('finished');
+  bar.classList.add('show');
+  $('#tm-lbl').textContent=label;
+  $('#tm-val').textContent=fmtClock(tmRemain);
+  $('#tm-pause').textContent='暫停';
+  tmTimer=setInterval(()=>{
+    if(tmPaused) return;
+    tmRemain--;
+    if(tmRemain<=0){
+      tmRemain=0;
+      clearInterval(tmTimer);
+      $('#tm-val').textContent='00:00 完成';
+      bar.classList.add('finished');
+      if(navigator.vibrate) navigator.vibrate([200,100,200]);
+      beep();
+    }else{
+      $('#tm-val').textContent=fmtClock(tmRemain);
+    }
+  },1000);
+}
+$('#tm-pause').onclick=()=>{
+  if(tmRemain<=0) return;
+  tmPaused=!tmPaused;
+  $('#tm-pause').textContent=tmPaused?'繼續':'暫停';
+};
+$('#tm-reset').onclick=()=>{
+  if(tmTotal>0) startTimer(tmTotal,$('#tm-lbl').textContent);
+};
+$('#tm-close').onclick=()=>{
+  clearInterval(tmTimer);
+  $('#timer-bar').classList.remove('show','finished');
+};
+
+// Render Exercise Links Tab
+function renderLinks(q=''){
+  if(!D.links || !D.links.length){
+    $('#tab-lk-btn').style.display='none';
+    return;
+  }
+  const kw=q.trim().toLowerCase();
+  const grouped=[[],[],[],[]];
+  const map=new Map();
+  D.links.forEach(([si,code,modIdx,name,url])=>{
+    const key=`${si}|${code}|${name}|${url}`;
+    if(!map.has(key)){
+      const item={si,code,name,url,mods:[]};
+      map.set(key,item);
+      grouped[si].push(item);
+    }
+    map.get(key).mods.push(modIdx);
+  });
+
+  let html='';
+  grouped.forEach((items,si)=>{
+    const filtered=items.filter(it=>!kw || it.name.toLowerCase().includes(kw) || it.code.toLowerCase().includes(kw));
+    if(!filtered.length) return;
+    html+=`<div class="sec-head"><h3>【區塊${['一','二','三','四','五'][si]}】${esc(D.secs[si].t)}（${filtered.length}）</h3></div>`;
+    filtered.forEach(it=>{
+      const chips=it.mods.map(m=>{
+        const shortM=D.mods[m].replace(/^Phase\s*/,'P').replace(/\s*-\s*(?:(?:Module|Mod)\s*)?/,'-').split(' ')[0];
+        return `<button class="mod-chip" data-m="${m}">${esc(shortM)}</button>`;
+      }).join('');
+      html+=`<div class="link-item">
+        <div style="min-width:0">
+          <div style="font-size:11px;color:var(--muted);font-weight:700">${esc(it.code)}</div>
+          <div style="font-size:14px;font-weight:700">${esc(it.name)}</div>
+          <div class="link-mods">${chips}</div>
+        </div>
+        <a class="yt-btn" href="${esc(it.url)}" target="_blank" rel="noopener">YouTube ↗</a>
+      </div>`;
+    });
+  });
+  $('#lk-content').innerHTML=html || '<div class="card">找不到符合的動作連結。</div>';
+  $$('#lk-content .mod-chip').forEach(c=>c.onclick=()=>{
+    selMod=Number(c.dataset.m);
+    weekNoteForMod='';
+    renderModulePanel();
+    switchTab('md');
+  });
+}
+$('#link-search').oninput=e=>renderLinks(e.target.value);
+
+// Render Profile & Testing Tab
+function renderProfile(){
+  const goalsHtml=(D.goals||[]).map(g=>`
+    <div class="kv-item">
+      <div class="kv-label">${esc(g[0])}｜${esc(g[1])}</div>
+      <div>${esc(g[2])}</div>
+      <div class="redline-box" style="margin-top:5px;">🎯 ${esc(g[3])}</div>
+    </div>
+  `).join('');
+
+  const painsHtml=(D.pains||[]).map(p=>`<div class="kv-item">
+    <div class="kv-label">${esc(p[0])}｜${esc(p[1]||'')}（${esc(p[2]||'')}）</div>
+    <div><strong>${esc(p[3]||'')}</strong>${p[4]?'｜誘發：'+esc(p[4]):''}${p[5]?'｜處置：'+esc(p[5]):''}</div>
+  </div>`).join('');
+
+  const histHtml=(D.hist||[]).map(h=>`<div class="kv-item">${esc(h)}</div>`).join('');
+  const contraHtml=(D.contra||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const regsHtml=(D.regs||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const notesHtml=(D.notes||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const focusHtml=(D.focus||[]).map(f=>`<div class="kv-item"><div class="kv-label">${esc(f[0])}</div><div>${esc(f[1])}</div></div>`).join('');
+
+  const scrRows=(D.scr||[]).map(s=>`<tr>
+    <td><strong>${esc(s[1]||s[0])}</strong></td>
+    <td>${esc(s[3]||'—')}</td>
+    <td>${esc(s[4]||'—')}</td>
+    <td>${esc(s[5]||'—')}</td>
+  </tr>`).join('');
+
+  const fpHtml=(D.tests||[]).map(t=>{
+    const isTarget=/目標|複測預定/.test((t[0]||'')+(t[1]||''));
+    return `<div class="fp-card ${isTarget?'target':''}">
+      <div class="fp-head">${esc(t[1])}</div>
+      <div class="fp-meta">${esc(t[0])}｜不對稱：${esc(t[5])}</div>
+      <div class="fp-line">• ${esc(t[2])}</div>
+      <div class="fp-line">• ${esc(t[3])}</div>
+      <div class="fp-line">• ${esc(t[4])}</div>
+      <div class="fp-note">${esc(t[6])}</div>
+    </div>`;
+  }).join('');
+
+  const kpiRows=(D.kpi||[]).map(r=>{
+    let delta=r[3];
+    if(!delta && r[1] && r[2]){
+      const pre=parseFloat(r[1]), post=parseFloat(r[2]);
+      if(!isNaN(pre) && !isNaN(post) && pre!==0 && /^[\d.\-+]+$/.test(String(r[1]).trim()) && /^[\d.\-+]+$/.test(String(r[2]).trim())){
+        const pct=((post-pre)/pre*100);
+        delta=(pct>0?'+':'')+pct.toFixed(1)+'%';
+      }
+    }
+    return `<tr>
+      <td><strong>${esc(r[0])}</strong></td>
+      <td>${esc(r[1]||'—')}</td>
+      <td>${esc(r[2]||'待複測')}</td>
+      <td>${esc(delta||'—')}</td>
+    </tr>`;
+  }).join('');
+
+  const diagHtml=(D.diag||[]).map(d=>`<div class="kv-item"><div class="kv-label">${esc(d[0])}</div><div>${esc(d[1])}</div></div>`).join('');
+
+  $('#pf-content').innerHTML=`
+    <div class="card">
+      <div class="card-title">基本資料與本週期定位</div>
+      ${D.bio[2]?`<div style="font-size:13px;font-weight:700;margin-bottom:6px;">${esc(D.bio[2])}</div>`:''}
+      ${D.bio[3]?`<div style="font-size:13px;color:var(--muted);">${esc(D.bio[3])}</div>`:''}
+    </div>
+
+    ${(painsHtml||histHtml)?`<div class="card">
+      <div class="card-title">傷況與負荷預警</div>
+      ${painsHtml}${histHtml}
+    </div>`:''}
+
+    ${goalsHtml?`<div class="card">
+      <div class="card-title">三大體能發展目標與 KPI</div>
+      ${goalsHtml}
+    </div>`:''}
+
+    ${contraHtml?`<div class="card">
+      <div class="card-title" style="color:var(--accent)">🛑 絕對／相對禁忌動作</div>
+      <ul class="list-clean">${contraHtml}</ul>
+    </div>`:''}
+
+    ${regsHtml?`<div class="card">
+      <div class="card-title">疲勞斷路器與動作降階規則</div>
+      <ul class="list-clean">${regsHtml}</ul>
+    </div>`:''}
+
+    ${D.plan&&D.plan.length?`<div class="card">
+      <div class="card-title">${esc(D.planTitle||'賽程週期戰略與執行規則')}</div>
+      ${D.plan.map(p=>`<div class="kv-item"><div class="kv-label">${esc(p[0])}</div><div>${esc(p[1])}</div></div>`).join('')}
+    </div>`:''}
+
+    ${notesHtml?`<div class="card">
+      <div class="card-title">教練特別註記與時間軸</div>
+      <ul class="list-clean">${notesHtml}</ul>
+    </div>`:''}
+
+    ${focusHtml?`<div class="card">
+      <div class="card-title">階段推進焦點</div>
+      ${focusHtml}
+    </div>`:''}
+
+    ${scrRows?`<div class="card">
+      <div class="card-title">功能性動作篩檢</div>
+      <table class="kpi-tbl">
+        <thead><tr><th>項目</th><th>左側</th><th>右側</th><th>總評</th></tr></thead>
+        <tbody>${scrRows}</tbody>
+      </table>
+    </div>`:''}
+
+    ${fpHtml?`<div class="sec-head"><h3>測力板生物力學基線與複測目標</h3></div>
+    <div class="fp-grid" style="margin-bottom:12px;">${fpHtml}</div>`:''}
+
+    ${kpiRows?`<div class="card">
+      <div class="card-title">關鍵指標基線對比表</div>
+      <table class="kpi-tbl">
+        <thead><tr><th>測試指標</th><th>基線 Pre</th><th>本期 Post</th><th>Δ%</th></tr></thead>
+        <tbody>${kpiRows}</tbody>
+      </table>
+    </div>`:''}
+
+    ${(diagHtml||D.exec_sum)?`<div class="card">
+      <div class="card-title">神經肌肉特徵診斷與總評語</div>
+      ${diagHtml}
+      ${D.exec_sum?`<div class="kv-item"><div class="kv-label">教練週期總評語</div><div>${esc(D.exec_sum)}</div></div>`:''}
+    </div>`:''}
+  `;
+}
+
+// Render Sport Mechanics Tab (Optional D.mech)
+function renderMech(){
+  const btn=$('#tab-mc-btn');
+  if(!D.mech){
+    if(btn) btn.style.display='none';
+    return;
+  }
+  const m=D.mech;
+  if(btn && m.tabLabel) btn.textContent=m.tabLabel;
+  let html='';
+  if(m.summary){
+    html+=`<div class="phase-banner"><div class="q">${esc(m.summaryTitle||'專項結構與機制核心定位')}</div><div class="sub">${esc(m.summary)}</div></div>`;
+  }
+  if(m.diag && m.diag.length){
+    html+=`<div class="sec-head"><h3>${esc(m.diagTitle||'【區塊 A】力學異常診斷與調整對策')}</h3></div>`;
+    html+=m.diag.map(d=>`<div class="card">
+      <div class="card-title">${esc(d.title||d[1]||'')}</div>
+      <div class="kv-item"><div class="kv-label">力學異常與影響</div><div>${esc(d.issue||d[3]||d[2]||'')}</div></div>
+      <div class="kv-item"><div class="kv-label">${esc(m.riskLabel||'傷病與負荷風險')}</div><div>${esc(d.risk||d[5]||'')}</div></div>
+      <div class="redline-box">🎯 對策：${esc(d.fix||d[6]||'')}</div>
+    </div>`).join('');
+  }
+  if(m.prog && m.prog.length){
+    html+=`<div class="sec-head"><h3>${esc(m.progTitle||'【區塊 B】階段漸進結構')}</h3></div>`;
+    html+=`<div class="card">${m.prog.map(p=>`<div class="kv-item"><div class="kv-label">${esc(p.stage||p[0]||'')}</div><div>${esc(p.detail||p[1]||'')}</div></div>`).join('')}</div>`;
+  }
+  if(m.drills && m.drills.length){
+    html+=`<div class="sec-head"><h3>${esc(m.drillsTitle||'【區塊 C】機制矯正訓練與驗收標準')}</h3></div>`;
+    html+=m.drills.map(dr=>`<div class="ex-card">
+      <div class="ex-body">
+        <div class="ex-top">
+          <span class="ex-code">${esc(dr.day||dr[0]||'')}｜${esc(dr.focus||dr[1]||'')}</span>
+          ${dr.url?`<a class="yt-mini" href="${esc(dr.url)}" target="_blank" rel="noopener">▶ 示範</a>`:''}
+        </div>
+        <div class="ex-name">${esc(dr.name||dr[2]||'')}</div>
+        <div class="ex-tags"><span class="tag">${esc(dr.dose||dr[3]||'')}</span></div>
+        <div class="fp-note">✅ 驗收：${esc(dr.cue||dr[6]||dr[4]||'')}</div>
+      </div>
+    </div>`).join('');
+  }
+  if(m.tips && m.tips.length){
+    html+=`<div class="card"><div class="card-title">💡 教練提示與安全口令</div><ul class="list-clean">${m.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  }
+  $('#mc-content').innerHTML=html;
+}
+
+// Init with error boundary
+try {
+  renderWeekStrip();
+  renderWeekPanel();
+  renderOverview();
+  renderModulePanel();
+  renderMech();
+  renderLinks();
+} catch (err) {
+  console.error(err);
+  const el = document.getElementById('wk-content');
+  if (el) el.innerHTML = '<div class="card" style="color:var(--danger)">載入發生錯誤：' + esc(err && err.message ? err.message : String(err)) + '</div>';
+}
+}
+</script>
+</body>
+</html>
